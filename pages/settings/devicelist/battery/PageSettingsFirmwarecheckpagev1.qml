@@ -194,7 +194,7 @@ Page {
 							? qsTr("Downloading %1%").arg(sfkV1DownloadProgress.value)
 						: qsTr("Download")
 
-					preferredVisible: (installedVersion === requiredVersionv1) && sfkFirmwareInstallationCompleted.value === 0
+					preferredVisible: (installedVersion === requiredVersionv1 || requiredVersionv1 > installedVersion) && sfkFirmwareInstallationCompleted.value === 0
 
 					onClicked: {
 						if (sfkV1FirmwareDownloadConfirm.value !== 1 && sfkV1DownloadProgress.value < 100)
