@@ -153,7 +153,7 @@ Page {
     property real installedVersion: extractVersionNumber(installedVersionStr)
     property real requiredVersionv1: extractVersionNumber(requiredVersionStrv1)
 
-    property string versionComparisonMessagev1: (installedVersion > requiredVersionv1) ? qsTr("This driver is not compatible with your Venus OS firmware.") : installedVersion < requiredVersionv1 ? qsTr("This driver is not compatible with your Venus OS firmware.") :  qsTr("This driver is compatible with your Venus OS firmware.")
+    property string versionComparisonMessagev1: (installedVersion > requiredVersionv1) ? qsTr("This driver is not compatible with your Venus OS firmware.") : installedVersion < requiredVersionv1 ? "" : qsTr("This driver is compatible with your Venus OS firmware.")
     property string versionoutdateComparisonMessagev1: (isSFKV1Newer) ? qsTr("") : qsTr("This driver is outdated.")
     property bool installationCompletedPulse: true
 
@@ -176,8 +176,8 @@ Page {
 			}
 
 			ListText {
-				text: qsTr("%1 %2").arg(versionComparisonMessagev1).arg(versionoutdateComparisonMessagev1)
-				preferredVisible: sfkFirmwareInstallationCompleted.value === 0 
+				text: qsTr("%1 %2").arg(versionComparisonMessagev1).arg(versionoutdateComparisonMessagev1).trim()
+				preferredVisible: sfkFirmwareInstallationCompleted.value === 0 && text.length > 0
 			}
 
 			ListText {
