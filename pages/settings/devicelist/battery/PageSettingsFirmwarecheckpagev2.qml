@@ -146,9 +146,9 @@ Page {
 
     property string versionComparisonMessagev2: {
         if (isSFKV2Compatible) {
-            return qsTr("This driver is compatible with the selected Venus OS firmware.")
+            return qsTr("This driver is compatible with the running or selected Venus OS firmware.")
         } else {
-            return qsTr("This driver is not compatible with the selected Venus OS firmware.")
+            return qsTr("This driver is not compatible with the running or selected Venus OS firmware.")
         }
     }
 

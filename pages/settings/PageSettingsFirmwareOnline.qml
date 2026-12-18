@@ -171,7 +171,15 @@ Page {
 			title: qsTr("SFK driver compatibility")
 			description: {
 				if (compatibilityStatus === "driver_update_required") {
-					return qsTr("Compatible SFK drivers are available for Venus OS %1. Install any matching driver, then retry the Venus OS update.").arg(targetVersion)
+					var venusVersion = targetVersion
+					if (venusVersion.indexOf("v") !== 0) {
+						venusVersion = "v" + venusVersion
+					}
+					if (driverVersion.indexOf(",") !== -1) {
+						return qsTr("Compatible SFK drivers (%1) are available for Venus OS %2. Install any matching driver, then retry the Venus OS update.").arg(driverVersion).arg(venusVersion)
+					} else {
+						return qsTr("Compatible SFK driver %1 is available for Venus OS %2. Install the matching driver, then retry the Venus OS update.").arg(driverVersion).arg(venusVersion)
+					}
 				} else if (compatibilityStatus === "unavailable") {
 					return qsTr("A compatible SFK driver is not yet available for Venus OS %1. The Venus OS update is blocked.").arg(targetVersion)
 				} else {
