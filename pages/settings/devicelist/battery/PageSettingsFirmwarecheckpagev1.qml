@@ -131,30 +131,26 @@ Page {
 		id: sfkV3version 
 	    uid: "mqtt/sfksettings/0/System/SFKV3version" }
 
-    property real sfkCurrentVersion: sfkCurrentversion.value || 0.0
-    property real sfkV1Version: sfkV1version.value || 0.0
-    property real sfkV2Version: sfkV2version.value || 0.0
-    property real sfkV3Version: sfkV3version.value || 0.0
-
-    // Boolean properties indicating if a newer version is available
-    property bool isSFKV1Newer: sfkV1Version >= sfkCurrentVersion
-    property bool isSFKV2Newer: sfkV2Version >= sfkCurrentVersion
-    property bool isSFKV3Newer: sfkV3Version >= sfkCurrentVersion
-
-    property string installedVersionStr: installedVenusOSversion.value || "v0.00"
-    property string requiredVersionStrv1: sfkV1OSTextconfirm.value || "v0.00"
-
-    // Function to extract numeric version and convert to float
-    function extractVersionNumber(versionString) {
-        var match = versionString.match(/v?(\d+\.\d+)/);
-        return match ? parseFloat(match[1]) : 0.0;
+    // The backend checks this release using its Venus OS entry in XML.
+    property VeQuickItem sfkV1Compatible: VeQuickItem {
+        id: sfkV1Compatible
+        uid: "mqtt/sfksettings/0/System/SFKV1Compatible"
     }
-	    // Convert versions to numbers
-    property real installedVersion: extractVersionNumber(installedVersionStr)
-    property real requiredVersionv1: extractVersionNumber(requiredVersionStrv1)
+    property bool isSFKV1Compatible: {
+        if (!sfkV1Compatible.valid) {
+            return false
+        }
+        return sfkV1Compatible.value === 1
+    }
 
-    property string versionComparisonMessagev1: (installedVersion > requiredVersionv1) ? qsTr("This driver is not compatible with your Venus OS firmware.") : installedVersion < requiredVersionv1 ? "" : qsTr("This driver is compatible with your Venus OS firmware.")
-    property string versionoutdateComparisonMessagev1: (isSFKV1Newer) ? qsTr("") : qsTr("This driver is outdated.")
+    property string versionComparisonMessagev1: {
+        if (isSFKV1Compatible) {
+            return qsTr("This driver is compatible with the selected Venus OS firmware.")
+        } else {
+            return qsTr("This driver is not compatible with the selected Venus OS firmware.")
+        }
+    }
+
     property bool installationCompletedPulse: true
 
     Timer {
@@ -176,7 +172,7 @@ Page {
 			}
 
 			ListText {
-				text: qsTr("%1 %2").arg(versionComparisonMessagev1).arg(versionoutdateComparisonMessagev1).trim()
+				text: versionComparisonMessagev1
 				preferredVisible: sfkFirmwareInstallationCompleted.value === 0 && text.length > 0
 			}
 
@@ -194,7 +190,7 @@ Page {
 							? qsTr("Downloading %1%").arg(sfkV1DownloadProgress.value)
 						: qsTr("Download")
 
-					preferredVisible: (installedVersion === requiredVersionv1 || requiredVersionv1 > installedVersion) && sfkFirmwareInstallationCompleted.value === 0
+					preferredVisible: root.isSFKV1Compatible && sfkFirmwareInstallationCompleted.value === 0
 
 					onClicked: {
 						if (sfkV1FirmwareDownloadConfirm.value !== 1 && sfkV1DownloadProgress.value < 100)
@@ -211,7 +207,7 @@ Page {
 							? qsTr("Installing %1%").arg(sfkV1InstallProgress.value)
 						: qsTr("Install")
 
-					preferredVisible: sfkV1FirmwareDownloadCompleted.value === 1 && sfkFirmwareInstallationCompleted.value === 0
+					preferredVisible: root.isSFKV1Compatible && sfkV1FirmwareDownloadCompleted.value === 1 && sfkFirmwareInstallationCompleted.value === 0
 
 					onClicked: {
 						if (sfkV1InstallConfirmItem.value !== 1 && sfkV1InstallProgress.value < 100)

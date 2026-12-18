@@ -39,9 +39,12 @@ Page {
 	}
 
 	function checkSFKCompatibility() {
-		if (!root.isCurrentPage || !root._updateAvailable || Global.firmwareUpdate.busy || sfkCheckTimer.running) {
+		if (!root.isCurrentPage || !root._updateAvailable
+				|| Global.firmwareUpdate.busy || sfkCheckTimer.running) {
 			return
 		}
+
+		// Remember which firmware this request is checking.
 		_sfkTargetVersion = Global.firmwareUpdate.onlineAvailableVersion
 		_sfkFirmwareSelection = firmwareSelection
 		if (!BackendConnection.ready) {
@@ -53,13 +56,18 @@ Page {
 			Global.firmwareUpdate.installUpdate(VenusOS.Firmware_UpdateType_Online)
 			return
 		}
+
+		// A unique ID prevents an old reply from approving a later request.
 		_sfkCheckId = Date.now().toString() + "-" + Math.random().toString(36).slice(2)
 		sfkCheckTimer.start()
 		if (!sfkCompatibilityCheck.valid || !sfkCompatibilityResult.valid) {
 			finishSFKCompatibilityCheck("error", "")
 			return
 		}
-		sfkCompatibilityCheck.setValue(JSON.stringify({ id: _sfkCheckId, target: _sfkTargetVersion }))
+		sfkCompatibilityCheck.setValue(JSON.stringify({
+			id: _sfkCheckId,
+			target: _sfkTargetVersion
+		}))
 	}
 
 	function finishSFKCompatibilityCheck(status, driverVersion) {
@@ -68,9 +76,13 @@ Page {
 		if (!root.isCurrentPage) {
 			return
 		}
-		if (!BackendConnection.ready || !root.sfkServiceAvailable || _sfkFirmwareSelection !== firmwareSelection || !root._updateAvailable || Global.firmwareUpdate.busy) {
+		if (!BackendConnection.ready || !root.sfkServiceAvailable
+				|| _sfkFirmwareSelection !== firmwareSelection
+				|| !root._updateAvailable || Global.firmwareUpdate.busy) {
 			status = "error"
 		}
+
+		// Start installation only after all guards and the backend check pass.
 		if (status === "compatible") {
 			Global.firmwareUpdate.installUpdate(VenusOS.Firmware_UpdateType_Online)
 		} else {
@@ -98,11 +110,23 @@ Page {
 
 	VeQuickItem {
 		id: sfkCompatibilityCheck
-		uid: root.sfkServiceAvailable ? root.sfkServiceUid + "/System/SFKVenusCompatibilityCheck" : ""
+		uid: {
+			if (root.sfkServiceAvailable) {
+				return root.sfkServiceUid + "/System/SFKVenusCompatibilityCheck"
+			} else {
+				return ""
+			}
+		}
 	}
 	VeQuickItem {
 		id: sfkCompatibilityResult
-		uid: root.sfkServiceAvailable ? root.sfkServiceUid + "/System/SFKVenusCompatibilityResult" : ""
+		uid: {
+			if (root.sfkServiceAvailable) {
+				return root.sfkServiceUid + "/System/SFKVenusCompatibilityResult"
+			} else {
+				return ""
+			}
+		}
 		onValueChanged: {
 			if (!sfkCheckTimer.running || !valid || !value) {
 				return
@@ -145,20 +169,37 @@ Page {
 			property string driverVersion
 
 			title: qsTr("SFK driver compatibility")
-			description: compatibilityStatus === "driver_update_required"
-				? qsTr("SFK driver %1 is available for Venus OS %2. Update the SFK driver first, then retry the Venus OS update.").arg(driverVersion).arg(targetVersion)
-				: compatibilityStatus === "unavailable"
-				? qsTr("A compatible SFK driver is not yet available for Venus OS %1. The Venus OS update is blocked.").arg(targetVersion)
-				: qsTr("Unable to verify SFK driver compatibility. Check your connection and retry the Venus OS update.")
-			acceptText: compatibilityStatus === "driver_update_required" ? qsTr("SFK driver updates")
-				: compatibilityStatus === "unavailable" ? CommonWords.ok : qsTr("Retry")
-			dialogDoneOptions: compatibilityStatus === "unavailable"
-				? VenusOS.ModalDialog_DoneOptions_OkOnly : VenusOS.ModalDialog_DoneOptions_OkAndCancel
+			description: {
+				if (compatibilityStatus === "driver_update_required") {
+					return qsTr("Compatible SFK drivers are available for Venus OS %1. Install any matching driver, then retry the Venus OS update.").arg(targetVersion)
+				} else if (compatibilityStatus === "unavailable") {
+					return qsTr("A compatible SFK driver is not yet available for Venus OS %1. The Venus OS update is blocked.").arg(targetVersion)
+				} else {
+					return qsTr("Unable to verify SFK driver compatibility. Check your connection and retry the Venus OS update.")
+				}
+			}
+			acceptText: {
+				if (compatibilityStatus === "driver_update_required") {
+					return qsTr("SFK driver updates")
+				} else if (compatibilityStatus === "unavailable") {
+					return CommonWords.ok
+				} else {
+					return qsTr("Retry")
+				}
+			}
+			dialogDoneOptions: {
+				if (compatibilityStatus === "unavailable") {
+					return VenusOS.ModalDialog_DoneOptions_OkOnly
+				} else {
+					return VenusOS.ModalDialog_DoneOptions_OkAndCancel
+				}
+			}
 			onAccepted: {
 				if (compatibilityStatus === "driver_update_required") {
 					Qt.callLater(function() {
 						Global.pageManager.pushPage("/pages/settings/devicelist/battery/PageSettingsSFKUpdateDriver.qml", {
-							title: qsTr("Update SFK Driver"), bindPrefix: root.sfkServiceUid
+							title: qsTr("Update SFK Driver"),
+							bindPrefix: root.sfkServiceUid
 						})
 					})
 				} else if (compatibilityStatus !== "unavailable") {
