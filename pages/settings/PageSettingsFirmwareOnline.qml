@@ -110,6 +110,8 @@ Page {
 			property string version
 
 			title: qsTr("SFK driver compatibility")
+			icon.source: compatible ? "qrc:/images/icon_info_48.svg" : "qrc:/images/icon_alarm_48.svg"
+			icon.color: compatible ? Theme.color_info : Theme.color_critical
 			description: compatible
 					? qsTr("A compatible SFK driver is available for Venus OS %1. You can proceed with the Venus OS update.").arg(version)
 					: qsTr("No compatible SFK driver is available for Venus OS %1. Please check again when new SFK releases are available.").arg(version)
