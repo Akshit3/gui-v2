@@ -111,6 +111,7 @@ Page {
 
 			title: qsTr("SFK driver compatibility")
 			icon.source: "qrc:/images/sfk_logo_fw.png"
+			icon.color: "transparent"
 			description: compatible
 					? qsTr("A compatible SFK driver is available for Venus OS %1. You can proceed with the Venus OS update.").arg(version)
 					: qsTr("No compatible SFK driver is available for Venus OS %1. Please check again when new SFK releases are available.").arg(version)
@@ -133,6 +134,7 @@ Page {
 		ModalWarningDialog {
 			title: qsTr("Unable to check SFK driver compatibility")
 			icon.source: "qrc:/images/sfk_logo_fw.png"
+			icon.color: "transparent"
 			description: qsTr("The compatibility check could not be completed. Check your connection and SFK service, then try again.")
 			dialogDoneOptions: VenusOS.ModalDialog_DoneOptions_OkOnly
 		}
