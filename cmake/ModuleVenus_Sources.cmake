@@ -865,6 +865,7 @@ set(VictronVenusOS_RESOURCES
     images/icon_connectivity_32.svg
     images/sfk_icon.png
     images/sfk_logo.png
+    images/sfk_logo_fw.png
     images/icon_debug_32.svg
     images/icon_devices_32.svg
     images/icon_digital_input_32.svg
