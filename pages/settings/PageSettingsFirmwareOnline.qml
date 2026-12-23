@@ -12,6 +12,7 @@ Page {
 
 	readonly property bool _updateAvailable: !!Global.firmwareUpdate.onlineAvailableVersion && !Global.firmwareUpdate.checkingForUpdate
 	readonly property string sfkServiceUid: BackendConnection.serviceUidForType("sfksettings")
+	readonly property bool sfkCompatibilityReady: sfkCompatibilityCheck.valid && sfkCompatibilityResult.valid
 	property bool sfkCheckingCompatibility: false
 	property string sfkCompatibilityRequestId
 	property string sfkTargetVersion
@@ -25,7 +26,7 @@ Page {
 			Global.firmwareUpdate.installUpdate(VenusOS.Firmware_UpdateType_Online)
 			return
 		}
-		if (!sfkCompatibilityCheck.valid || !sfkCompatibilityResult.valid) {
+		if (!sfkCompatibilityReady) {
 			Global.dialogLayer.open(sfkCompatibilityErrorDialogComponent)
 			return
 		}
@@ -51,22 +52,32 @@ Page {
 		} catch (error) {
 			return
 		}
-		// Ignore retained MQTT data and replies belonging to another check.
+
+		// Ignore old results and responses belonging to another request or target version.
 		if (!response || response.requestId !== sfkCompatibilityRequestId || response.version !== sfkTargetVersion) {
 			return
 		}
 
+		var compatible = false
+		var checkFailed = false
+		if (response.status === "compatible") {
+			compatible = true
+		} else if (response.status === "unavailable") {
+			compatible = false
+		} else {
+			checkFailed = true
+		}
+
 		sfkCompatibilityTimeout.stop()
 		sfkCheckingCompatibility = false
-		if (response.status === "error" || sfkTargetVersion !== Global.firmwareUpdate.onlineAvailableVersion) {
+		if (checkFailed || !sfkCompatibilityReady || !sfkFirmwareVersion.valid
+				|| sfkTargetVersion !== Global.firmwareUpdate.onlineAvailableVersion) {
 			Global.dialogLayer.open(sfkCompatibilityErrorDialogComponent)
-		} else if (response.status === "compatible" || response.status === "unavailable") {
+		} else {
 			Global.dialogLayer.open(sfkCompatibilityDialogComponent, {
-				compatible: response.status === "compatible",
+				compatible: compatible,
 				version: sfkTargetVersion
 			})
-		} else {
-			Global.dialogLayer.open(sfkCompatibilityErrorDialogComponent)
 		}
 	}
 
@@ -119,7 +130,7 @@ Page {
 			acceptText: compatible ? qsTr("Proceed") : CommonWords.ok
 			canAccept: !compatible || (root._updateAvailable && !Global.firmwareUpdate.busy
 					&& version === Global.firmwareUpdate.onlineAvailableVersion
-					&& sfkFirmwareVersion.valid && sfkCompatibilityCheck.valid && sfkCompatibilityResult.valid)
+					&& sfkFirmwareVersion.valid && root.sfkCompatibilityReady)
 			onClosed: {
 				if (result === T.Dialog.Accepted && compatible && canAccept) {
 					Global.firmwareUpdate.installUpdate(VenusOS.Firmware_UpdateType_Online)
